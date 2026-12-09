@@ -1147,7 +1147,7 @@ function openProjectDetails(card){
   projectModalBody.replaceChildren();
   if(isIntro){
     const intro=document.createElement('p'); intro.className='case-intro';
-    intro.textContent='Explore the projects using the category filters. Select a project to read its challenge, contribution, documented outcome and supporting evidence.';
+    intro.textContent='Explore the projects using the category filters. Select a project to read its challenge, contribution and documented outcome.';
     projectModalBody.appendChild(intro);
   }else{
     const summary=card.querySelector(':scope > p');
@@ -1155,7 +1155,6 @@ function openProjectDetails(card){
     addCaseSection('Challenge',card.dataset.challenge,'ADD THE CHALLENGE: what problem, risk or requirement needed attention?');
     addCaseSection('My contribution',card.dataset.contribution,'ADD YOUR CONTRIBUTION: describe the actions you personally carried out and the tools you used.');
     addCaseSection('Documented outcome',card.dataset.outcome,'ADD THE OUTCOME: describe only results that you can support with evidence.');
-    addCaseSection('Evidence to add',card.dataset.evidence,'ADD EVIDENCE: list sanitised reports, screenshots, queries, dashboards or templates you can safely share.');
     const tags=card.querySelector('.project-tags');
     if(tags) projectModalBody.appendChild(tags.cloneNode(true));
   }
@@ -1167,10 +1166,37 @@ function closeProjectDetails(){
   projectModal.classList.remove('open'); document.body.style.overflow='';
   if(lastFocusedProject)lastFocusedProject.focus();
 }
+// PROJECT ARCHIVE README: Paste the published GitHub README URL here when it is ready.
+// Leave blank for now; the archive opens its own panel and will not show the project cards.
+const PROJECT_ARCHIVE_README_URL = '';
 if(archiveCard){
   const openArchive=()=>{
-    const allButton=filterRow.querySelector('[data-filter="all"]');
-    if(allButton) applyProjectFilter('all',allButton);
+    lastFocusedProject=archiveCard;
+    projectModalTitle.textContent='Project Archive';
+    projectModalKicker.textContent='PROJECT LIBRARY';
+    projectModalBody.replaceChildren();
+    const intro=document.createElement('p');
+    intro.className='case-intro';
+    intro.textContent='The Project Archive is a dedicated collection of project documentation and supporting resources.';
+    projectModalBody.appendChild(intro);
+    if(PROJECT_ARCHIVE_README_URL.trim()){
+      const link=document.createElement('a');
+      link.href=PROJECT_ARCHIVE_README_URL.trim();
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.className='case-link';
+      link.textContent='Open Project Archive on GitHub ↗';
+      link.style.pointerEvents='auto';
+      projectModalBody.appendChild(link);
+    }else{
+      const note=document.createElement('p');
+      note.className='todo-copy';
+      note.textContent='The GitHub README link will appear here once the Project Archive has been created and published.';
+      projectModalBody.appendChild(note);
+    }
+    projectModal.classList.add('open');
+    document.body.style.overflow='hidden';
+    projectModalClose.focus();
   };
   archiveCard.addEventListener('click',openArchive);
   archiveCard.addEventListener('keydown',event=>{
